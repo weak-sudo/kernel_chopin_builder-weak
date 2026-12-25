@@ -86,8 +86,16 @@ on:
         type: string
         required: false
         default: ''
+      kernel_source:
+        description: '内核源码仓库 / Kernel source repository（hwhmi = Hwhmi 4.14 chopin_16，rian419 = Weak-is-Rian 4.19 chopin-4.19）'
+        type: choice
+        required: true
+        default: hwhmi
+        options:
+          - hwhmi
+          - rian419
       kernel_ref:
-        description: '内核源码分支或标签 / Kernel source branch or tag（留空默认 chopin_16）'
+        description: '内核源码分支或标签 / Kernel source branch or tag（留空：hwhmi 默认 chopin_16，rian419 默认 chopin-4.19）'
         type: string
         required: false
         default: ''
@@ -96,8 +104,8 @@ permissions:
   contents: write
 
 env:
-  KERNEL_REPO: https://github.com/Hwhmi/kernel_xiaomi_mt6891chopin
-  KERNEL_REF: ${{ inputs.kernel_ref || 'chopin_16' }}
+  KERNEL_REPO: ${{ inputs.kernel_source == 'rian419' && 'https://github.com/Weak-is-Rian/mt6891-4.19-kernel' || 'https://github.com/Hwhmi/kernel_xiaomi_mt6891chopin' }}
+  KERNEL_REF: ${{ inputs.kernel_ref || (inputs.kernel_source == 'rian419' && 'chopin-4.19' || 'chopin_16') }}
   KERNEL_DIR: ${{ github.workspace }}/kernel
   NOMOUNT_REF: ${{ inputs.nomount_ref || 'v2.3.1' }}
   REKERNEL_REF: ${{ inputs.rekernel_ref || '11.7' }}
